@@ -1,0 +1,20 @@
+---
+import Gradient from './Gradient.astro'
+
+const corners = ['top-0 left-0', 'top-0 right-0 -scale-x-100', 'bottom-0 left-0 -scale-y-100', 'right-0 bottom-0 -scale-100']
+---
+
+<div class="relative flex min-h-12 flex-1">
+	<div class="flex flex-1 border-[1.5px] p-4">
+		<div class="flex flex-1 border-[1.5px]">
+			<Gradient class="flex-1" />
+		</div>
+	</div>
+
+	{corners.map((corner) => (
+		<div class={`absolute size-4 ${corner}`}>
+			<div class="absolute top-[7px] left-[7px] w-[14px] origin-top-left rotate-45 border-t-[1.5px]" />
+			<div class="absolute top-0 left-0 size-2.5 rounded-br-full border-r-[1.5px] border-b-[1.5px] bg-paper" />
+		</div>
+	))}
+</div>

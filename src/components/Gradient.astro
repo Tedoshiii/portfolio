@@ -1,0 +1,19 @@
+---
+interface Props {
+	class?: string
+}
+
+const { class: className } = Astro.props
+---
+
+<div class:list={['gradient', className]} data-gradient aria-hidden="true"></div>
+
+<style>
+	.gradient {
+		background:
+			radial-gradient(circle at 15% 10%, var(--paint-sand), transparent 55%),
+			radial-gradient(circle at 85% 90%, var(--paint-mist), transparent 60%),
+			radial-gradient(circle at 25% 85%, var(--paint-rose), transparent 60%),
+			var(--paint-mauve);
+	}
+</style>
