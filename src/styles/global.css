@@ -26,6 +26,14 @@
   --text-intro: clamp(1rem, 1.5vw, 2rem);
 }
 
+/* A clear outline for visitors who use the keyboard */
+@layer base {
+  a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 0.5rem;
+  }
+}
+
 /* Paint colours, shared by all three tiles */
 :root {
   --paint-sand: #c9ad82;
