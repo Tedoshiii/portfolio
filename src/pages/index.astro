@@ -2,6 +2,32 @@
 import Layout from '../layouts/Layout.astro'
 ---
 
-<Layout>
-	<h1 class="text-3xl font-bold">Portfolio</h1>
+<Layout title="Teodor Penchev">
+	<main class="grid min-h-svh overflow-clip grid-cols-[5fr_3fr] grid-rows-[auto_auto_1fr_1fr_auto] gap-page p-page landscape:grid-cols-[8fr_4fr_15fr] landscape:grid-rows-[auto_auto_1fr_auto]">
+		<h1 class="sr-only">Teodor Penchev</h1>
+
+		<p aria-hidden="true" class="font-display text-[19vw] landscape:text-[11vw] leading-none [text-box:trim-both_cap_alphabetic] whitespace-nowrap col-span-2 landscape:col-start-1 landscape:row-start-1">TEODOR</p>
+
+		<p class="text-intro leading-snug font-medium tracking-tight col-span-2 landscape:col-span-1 landscape:col-start-1 landscape:row-start-2">
+			I am an HCI student with a lot of interests and not enough time.
+			So far my projects are split in the following categories:
+		</p>
+
+		<a href="/ux" class="flex flex-col gap-3 col-span-2 landscape:col-span-1 landscape:col-start-3 landscape:row-span-3 landscape:row-start-1 landscape:flex-col-reverse">
+			<p class="text-right text-label tracking-tight">01/ &nbsp; UX Design</p>
+			<div class="min-h-12 flex-1 border-[1.5px]"></div>
+		</a>
+
+		<a href="/software" class="flex flex-col gap-3 landscape:col-start-1 landscape:row-span-2 landscape:row-start-3">
+			<p class="text-right text-label tracking-tight">02/ &nbsp; Software Development</p>
+			<div class="min-h-12 flex-1 border-[1.5px]"></div>
+		</a>
+
+		<a href="/illustration" class="flex flex-col gap-3 landscape:col-start-2 landscape:row-span-3 landscape:row-start-2 landscape:flex-col-reverse">
+			<p class="text-right text-label tracking-tight">03/ &nbsp; Illustration</p>
+			<div class="min-h-12 flex-1 border-[1.5px]"></div>
+		</a>
+
+		<p aria-hidden="true" class="font-display text-[19vw] landscape:text-[11vw] leading-none [text-box:trim-both_cap_alphabetic] whitespace-nowrap col-span-2 landscape:col-span-1 landscape:col-start-3 landscape:row-start-4">PENCHEV</p>
+	</main>
 </Layout>

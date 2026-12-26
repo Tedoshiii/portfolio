@@ -1,1 +1,29 @@
 @import "tailwindcss";
+@font-face {
+  font-family: "General Sans";
+  src: url("/fonts/GeneralSans-Variable.woff2") format("woff2");
+  font-weight: 200 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nineties Display";
+  src: url("/fonts/ninetiesdisplay.otf") format("opentype");
+  font-display: swap;
+}
+@theme {
+  --font-sans: "General Sans", sans-serif;
+  --font-display: "Nineties Display", sans-serif;
+  --color-paper: #fcfcfc;
+  --spacing-page: max(1rem, 2.5vw);
+  --text-label: clamp(0.875rem, 1.4vw, 1.5rem);
+  --text-intro: clamp(1rem, 1.5vw, 2rem);
+}
+
+/* Phones held sideways: very little height, so tighten the shared sizes */
+@media (orientation: landscape) and (max-height: 480px) {
+  :root {
+    --spacing-page: 0.75rem;
+    --text-label: 0.75rem;
+    --text-intro: 0.875rem;
+  }
+}
