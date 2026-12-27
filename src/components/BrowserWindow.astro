@@ -25,7 +25,7 @@ const middle = `calc(50% + ${(EXTRA + LINE) / 2}px)`
 const dots = maskPicture(
 	[0, 1, 2]
 		.map((i) => EXTRA + DOTS_LEFT + DOT / 2 + i * DOT * 1.5)
-		.map((x) => `<circle ${FILLED} r="${DOT / 2}" style="cx:${x}px;cy:${middle}"/>`)
+		.map((x) => `<circle r="${(DOT - LINE) / 2}" style="cx:${x}px;cy:${middle}"/>`)
 		.join(''),
 )
 ---

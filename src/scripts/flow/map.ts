@@ -133,7 +133,7 @@ export function createMap(gl: OGLRenderingContext) {
 		shapes.restore()
 		paint(details, OUTLINE, () => rounded(details, LINE / 2), 'stroke')
 		for (let i = 0; i < 3; i++) {
-			paint(details, OUTLINE, () => details.arc(frame.left + 19 + i * 15, (frame.top + LINE + screen.top) / 2, 5, 0, Math.PI * 2))
+			paint(details, OUTLINE, () => details.arc(frame.left + 19 + i * 15, (frame.top + LINE + screen.top) / 2, 5 - LINE / 2, 0, Math.PI * 2), 'stroke')
 		}
 		return frame
 	}
