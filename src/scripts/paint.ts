@@ -3,6 +3,8 @@ import vertex from './cover.vert?raw'
 import fragment from './paint.frag?raw'
 import { createWake } from './wake'
 
+/** true: every tile shows its own material. false: plain liquid paint on all three. */
+const USE_MATERIALS = false
 /** How fast the paint moves by itself. Brush hairs make every shift visible, so canvas needs less. */
 const SPEED: Record<string, number> = { liquid: 0.9, pixels: 0.9, canvas: 0.13 }
 const MAX_DENSITY = 1.5
@@ -34,7 +36,7 @@ function readWetArea(element: HTMLElement) {
 function createPaint(element: HTMLElement, index: number) {
 	const renderer = new Renderer({ alpha: true, dpr: Math.min(devicePixelRatio, MAX_DENSITY) })
 	const { gl } = renderer
-	const material = element.dataset.gradient!
+	const material = USE_MATERIALS ? element.dataset.gradient! : 'liquid'
 	const wake = createWake(gl, element, material === 'canvas')
 
 	const uniforms = {
