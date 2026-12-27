@@ -26,7 +26,7 @@ const blocks = [
 <div class="box relative flex min-h-12 flex-1 p-(--padding) shadow-frame" style={{ '--square': `${SQUARE}px`, '--border': border }}>
 	<div class="corners absolute"></div>
 	<div class="sheet absolute flex">
-		<Gradient class="flex-1" />
+		<Gradient material="liquid" class="flex-1" />
 	</div>
 	<div class="blocks relative grid flex-1 grid-cols-[2fr_1fr_3fr] grid-rows-[1fr_3fr_3fr_2fr_3fr]" data-wet>
 		{blocks.map((block) => <div class={`cover ${block}`} />)}

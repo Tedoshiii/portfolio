@@ -9,6 +9,7 @@ uniform vec2 uTexel;
 uniform vec4 uPath;       // where the cursor went in this step
 uniform float uStirWidth;
 uniform float uWaveSpeed; // pixels per step
+uniform bool uThick;      // thick paint sticks to the cursor, thin paint swirls around it
 
 varying vec2 vUv;
 
@@ -36,7 +37,12 @@ void main() {
 	// The cursor pushes paint forwards, and it curls back on both sides
 	vec2 path = uPath.zw - uPath.xy;
 	float moved = length(path);
-	if (moved > 0.01) {
+	if (moved > 0.01 && uThick) {
+		vec2 from = vUv * uSize - uPath.xy;
+		float along = clamp(dot(from, path) / (moved * moved), 0.0, 1.0);
+		float away = length(from - path * along) / uStirWidth;
+		state.xy = mix(state.xy, path * 0.45, exp(-away * away * 5.0));
+	} else if (moved > 0.01) {
 		vec2 forward = path / moved;
 		vec2 sideways = vec2(-forward.y, forward.x);
 		vec2 from = (vUv * uSize - uPath.zw) / uStirWidth;
@@ -46,7 +52,7 @@ void main() {
 		state.xy += curl * exp(-dot(from, from)) * min(moved, 14.0) * 0.035;
 	}
 
-	state.xy *= 0.97;  // the paint slows down
+	state.xy *= uThick ? 0.8 : 0.97; // the paint slows down
 	state.zw *= 0.998; // and the gradient slowly finds its shape again
 
 	gl_FragColor = state;

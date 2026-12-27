@@ -1,12 +1,14 @@
 ---
 interface Props {
+	/** What the paint looks like. Each material is drawn in paint.frag */
+	material: 'liquid' | 'pixels' | 'canvas'
 	class?: string
 }
 
-const { class: className } = Astro.props
+const { material, class: className } = Astro.props
 ---
 
-<div class:list={['gradient', className]} data-gradient aria-hidden="true"></div>
+<div class:list={['gradient', className]} data-gradient={material} aria-hidden="true"></div>
 
 <script>
 	import { startPaint } from '../scripts/paint'

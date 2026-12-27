@@ -22,7 +22,7 @@ const RING_GAP = 43
 /** A drop bobs up and down, and every bob sends out a ring. This is the time per bob. */
 const BOB_TIME = (RING_GAP / RIPPLE_SPEED) * 1000
 /** A cursor resting on a tile makes a new drop after this many milliseconds. */
-const DROP_EVERY = 1100
+const DROP_EVERY = 3000
 
 /** When a fast stroke slows down or turns, the water it pushed rolls on as a wave. */
 const SURGE_SPEED = 450 // pixels per second needed to start one
@@ -42,8 +42,8 @@ const WAVE_SPEED = (RIPPLE_SPEED * STEP) / 1000
 /** Milliseconds until the colours have settled and the simulation can rest. */
 const CALM_AFTER = 16000
 
-/** Simulates the water surface of one tile and lets the cursor move through it. */
-export function createWake(gl: OGLRenderingContext, element: HTMLElement) {
+/** Simulates the water surface of one tile and lets the cursor move through it. Thick paint sticks to the cursor. */
+export function createWake(gl: OGLRenderingContext, element: HTMLElement, thick: boolean) {
 	const flat = new Texture(gl)
 	const wake = { water: flat, stir: flat, resize(_width: number, _height: number) {}, update(_now: number) {} }
 
@@ -68,6 +68,7 @@ export function createWake(gl: OGLRenderingContext, element: HTMLElement) {
 		uSurge: { value: [0, 0, 0, 0] },
 		uSurgeWidth: { value: SURGE_WIDTH },
 		uWaveSpeed: { value: WAVE_SPEED },
+		uThick: { value: thick },
 	}
 
 	/** Keeps two pictures: reads the previous moment, writes the next one, then swaps them. */

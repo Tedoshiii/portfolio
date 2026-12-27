@@ -5,6 +5,7 @@ import { createWake } from './wake'
 
 const SPEED = 0.5
 const MAX_DENSITY = 1.5
+const MATERIALS = ['liquid', 'pixels', 'canvas'] // same order as in paint.frag
 const EDGE = 2 // a little extra around the wet area, hidden under the white
 
 /** Reads a CSS colour variable as three numbers from 0 to 1. */
@@ -32,12 +33,15 @@ function readWetArea(element: HTMLElement) {
 function createPaint(element: HTMLElement, index: number) {
 	const renderer = new Renderer({ alpha: true, dpr: Math.min(devicePixelRatio, MAX_DENSITY) })
 	const { gl } = renderer
-	const wake = createWake(gl, element)
+	const material = element.dataset.gradient!
+	const wake = createWake(gl, element, material === 'canvas')
 
 	const uniforms = {
 		uTime: { value: 0 },
 		uSize: { value: [1, 1] },
 		uWet: { value: [0, 0, 1, 1] },
+		uMaterial: { value: MATERIALS.indexOf(material) },
+		uDensity: { value: renderer.dpr },
 		uWater: { value: wake.water },
 		uStir: { value: wake.stir },
 		uSand: { value: readColor('--paint-sand') },
