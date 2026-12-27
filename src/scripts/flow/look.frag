@@ -41,7 +41,7 @@ precision highp float;
 #define SHADOW 0.22
 
 #define INK vec3(0.075) // the black of the texts
-#define LINE vec3(0.56) // the grey of the thin outlines. It never changes
+#define LINE vec3(0.75) // the grey of the thin outlines. It never changes
 #define LETTER_STEP 8.0 // keep equal to map.ts
 
 uniform sampler2D uCurrent; // how fast the liquid moves here, in pixels per second
