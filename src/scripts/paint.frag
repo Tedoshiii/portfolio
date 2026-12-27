@@ -25,18 +25,18 @@ varying vec2 vUv;
 
 // Canvas: how fine the hairs of the brush are, how far they drag the colours, how thick the
 // paint is, and how dark the edges get
-#define BRUSH_HAIRS 26.0
+#define BRUSH_HAIRS 20.0
 #define BRUSH_DRAG 46.0
-#define THICKNESS 0.5
+#define THICKNESS 0.9
 #define DARKNESS 0.6
-#define CANVAS_WAVES 0.6 // how high the waves are, compared to the other materials
+#define CANVAS_WAVES 0.35 // how high the waves are, compared to the other materials
 
 // The direction the light travels: from the top left to the bottom right
 const vec2 LIGHT = vec2(0.7, -0.7);
 
 float wet; // 1 where the paint reacts to the cursor, 0 where it stays calm
 float waves = 1.0; // how high the waves are
-float shine = 1.0; // how much the waves reflect light: 0 is matte
+float shine = 1.0; // 1 is glossy, 0 is matte: no reflections and no clear steps of colour
 
 // Bends the position a few times, so straight bands turn into liquid swirls
 vec2 flow(vec2 p, float t) {
@@ -99,7 +99,7 @@ vec3 liquid(vec2 position) {
 	float steepness = length(vec2(right.y - left.y, above.y - below.y)) / 8.0;
 	float steps = here.y / 0.12 + 0.5;
 	float band = floor(steps) - 1.0 + clamp(fract(steps) * 0.12 / max(steepness, 0.0005), 0.0, 1.0);
-	band = clamp(band, -3.0, 3.0);
+	band = clamp(band, -3.0, 3.0) * shine;
 
 	// Look up the colour where this paint came from. The waves bend it a little more
 	vec2 pulled = texture2D(uStir, position).zw * wet;
@@ -190,9 +190,9 @@ vec3 painting() {
 	color = mix(mix(color, dark, DARKNESS * 1.4), color * 1.1 + uSand * 0.06, glow);
 
 	// Thick paint: the hills are lit from the top left
-	vec2 behind = brushed(pixel - LIGHT * 1.5);
+	vec2 behind = brushed(pixel - LIGHT * 2.0);
 	float relief = (brush.y - behind.y) + (brush.x - behind.x) * 0.5;
-	color *= 1.0 + clamp(relief * THICKNESS, -0.15, 0.15);
+	color *= 1.0 + clamp(relief * THICKNESS, -0.28, 0.24);
 	return color;
 }
 

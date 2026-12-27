@@ -41,7 +41,7 @@ void main() {
 		vec2 from = vUv * uSize - uPath.xy;
 		float along = clamp(dot(from, path) / (moved * moved), 0.0, 1.0);
 		float away = length(from - path * along) / uStirWidth;
-		state.xy = mix(state.xy, path * 0.45, exp(-away * away * 5.0));
+		state.xy = mix(state.xy, path * 0.6, exp(-away * away * 5.0));
 	} else if (moved > 0.01) {
 		vec2 forward = path / moved;
 		vec2 sideways = vec2(-forward.y, forward.x);
@@ -53,7 +53,7 @@ void main() {
 	}
 
 	state.xy *= uThick ? 0.8 : 0.97; // the paint slows down
-	state.zw *= 0.998; // and the gradient slowly finds its shape again
+	state.zw *= uThick ? 0.9985 : 0.998; // and the gradient slowly finds its shape again
 
 	gl_FragColor = state;
 }

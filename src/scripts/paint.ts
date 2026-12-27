@@ -3,7 +3,8 @@ import vertex from './cover.vert?raw'
 import fragment from './paint.frag?raw'
 import { createWake } from './wake'
 
-const SPEED = 0.5
+/** How fast the paint moves by itself. Brush hairs make every shift visible, so canvas needs less. */
+const SPEED: Record<string, number> = { liquid: 0.9, pixels: 0.9, canvas: 0.13 }
 const MAX_DENSITY = 1.5
 const MATERIALS = ['liquid', 'pixels', 'canvas'] // same order as in paint.frag
 const EDGE = 2 // a little extra around the wet area, hidden under the white
@@ -60,7 +61,7 @@ function createPaint(element: HTMLElement, index: number) {
 	function draw(time: number) {
 		if (!visible) return
 		// Each tile starts at a different moment, so no two look the same
-		uniforms.uTime.value = (time / 1000) * SPEED + index * 10
+		uniforms.uTime.value = (time / 1000) * SPEED[material] + index * 10
 		wake.update(time)
 		uniforms.uWater.value = wake.water
 		uniforms.uStir.value = wake.stir
