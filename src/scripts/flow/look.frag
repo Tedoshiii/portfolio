@@ -15,7 +15,7 @@ precision highp float;
 #define PAINT_SHADE 0.97
 // The other colours in the blocks: how large their swirls are, in pixels
 #define MIX_SIZE 210.0
-// The frames are frosted glass on top of the paint, the blocks and the thin outlines show the paint itself.
+// The frames are frosted glass on top of the paint, the blocks show the paint itself.
 // How milky the frames are (0 = clear, 1 = white), how far the frost blurs the colours, in pixels,
 // and how much a tile bends them
 #define FRAME_GLASS 0.74
@@ -40,7 +40,8 @@ precision highp float;
 // How dark the shadows below the tiles are (0 = off)
 #define SHADOW 0.22
 
-#define INK vec3(0.075) // the black of the texts and lines
+#define INK vec3(0.075) // the black of the texts
+#define LINE vec3(0.56) // the grey of the thin outlines. It never changes
 #define LETTER_STEP 8.0 // keep equal to map.ts
 
 uniform sampler2D uCurrent; // how fast the liquid moves here, in pixels per second
@@ -350,28 +351,28 @@ vec3 pageAt(vec2 pixel, vec2 speed, float trace) {
 	float tone = dot(behindGlass, vec3(0.35, 0.5, 0.15));
 	vec3 surface = mix(paper, vec3(1.0 + min(shade, 0.0) * 0.8), frame);
 	surface = mix(surface, mix(vec3(mix(0.66, 1.0, tone)), behindGlass, mix(FADED_COLOR, FADED_MUTED, uMuted)), block);
-	// The outlines disappear where the paint has arrived, so no black edge stays behind
-	float outline = detail.r * (1.0 - smoothstep(0.2, 0.35, flooded));
-	surface = mix(surface, INK, max(name, vec3(outline)));
+	surface = mix(surface, INK, name);
 	// Tiles are pale until they are chosen
-	surface = mix(surface, vec3(0.88), max(max(frame, block), vec3(outline)) * (1.0 - hover) * PALE);
+	surface = mix(surface, vec3(0.88), max(frame, block) * (1.0 - hover) * PALE);
+	surface = mix(surface, LINE, detail.r);
 
 	if (covered) return surface;
 
-	// Below: the paint itself, clear in the blocks and the outlines. The frames are frosted glass on top of it, so they are
+	// Below: the paint itself, clear in the blocks. The frames are frosted glass on top of it, so they are
 	// lighter, most of all at the top left, where the light comes from
 	vec2 across = clamp((bent - uTiles[tile].xy) / (uTiles[tile].zw - uTiles[tile].xy), 0.0, 1.0);
 	float sheen = 1.1 - 0.1 * (across.x + across.y);
-	// Frames, blocks and outlines all show the same mixed paint, so its colours run on from one to the next
+	// Frames and blocks show the same mixed paint, so its colours run on from one to the next
 	float glass = min(FRAME_GLASS * sheen, 0.95);
 	vec3 frosted = mix(blurred, vec3(1.0), glass) * (1.0 + shade * 0.3);
 	vec3 below = mix(paint, frosted, frame);
-	below = mix(below, behindGlass, max(block, vec3(detail.r)));
+	below = mix(below, behindGlass, block);
 	// Calm paint is muted
 	float full = smoothstep(-60.0, 380.0, flood) * smoothstep(0.0, 0.3, hover) * inside;
 	below = saturate(below, mix(mix(BRUSH_COLOR, TILE_COLOR, full), 1.0, uMuted));
 	// One surface of water on top of it all. Calmer outside the tiles, where texts stand on the paint
 	below = lit(below, paint, wave, SHINE * mix(0.55, 1.0, inside));
+	below = mix(below, LINE, detail.r);
 	below = mix(below, vec3(1.0, 0.99, 0.97), name);
 	inked = open;
 	return mix(surface, below, open);
