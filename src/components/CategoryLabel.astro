@@ -1,15 +1,14 @@
 ---
 /** The name of a category, with an arrow that appears on hover. */
 interface Props {
-	number: string
 	name: string
 }
 
-const { number, name } = Astro.props
+const { name } = Astro.props
 ---
 
 <!-- Screen readers get the name from the link around it -->
 <p class="label relative text-right text-label tracking-tight" data-copy aria-hidden="true">
-	<span class="text" data-line>{number}/&nbsp;&nbsp; {name}</span>
+	<span class="text" data-line>{name}</span>
 	<svg class="arrow" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 7h18M12 1l6 6-6 6"></path></svg>
 </p>

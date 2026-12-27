@@ -3,13 +3,15 @@ import { Mesh, Program, RenderTarget, Triangle, type OGLRenderingContext } from 
 /** Height of the grid on which the currents are worked out, in cells. */
 const CURRENT_CELLS = 144
 /** Height of the grid that remembers where the cursor has been. Finer, because you see its edge. */
-const TRACE_CELLS = 540
+const TRACE_CELLS = 380
 /** More rounds make the liquid swirl more, but cost more. */
-const PRESSURE_ROUNDS = 14
+const PRESSURE_ROUNDS = 10
 /** How fast currents and traces fade. Higher is faster. */
 const CURRENT_FADE = 1.5
 const TRACE_FADE = 0.75
 const SWIRL = 3.5
+/** How fast colours that were dragged along find their way back. */
+const DRAG_FADE = 0.55
 
 /** Covers the whole picture. vUv is the position in it, from 0 to 1. */
 export const vertex = `#version 300 es
@@ -30,6 +32,13 @@ void main() {
 	vec2 from = vUv - uStep * texture(uCurrent, vUv).xy / uSize;
 	vec2 inside = step(vec2(0.0), from) * step(from, vec2(1.0));
 	result = texture(uOther, from) * exp(-uFade * uStep) * inside.x * inside.y;
+}`,
+
+	/** Remembers how far the liquid here has been dragged along, in pixels. */
+	drag: `uniform float uFade;
+void main() {
+	vec2 moved = uStep * texture(uCurrent, vUv).xy;
+	result = vec4(texture(uOther, vUv - moved / uSize).xy * exp(-uFade * uStep) + moved, 0.0, 1.0);
 }`,
 
 	/** The cursor pushes the liquid between its last two positions. */
@@ -73,6 +82,7 @@ export function createFluid(gl: OGLRenderingContext) {
 	const pair = () => ({ read: target(), write: target() })
 	const current = pair()
 	const trace = pair()
+	const dragged = pair()
 	const pressure = pair()
 	const squeezed = target()
 
@@ -112,12 +122,16 @@ export function createFluid(gl: OGLRenderingContext) {
 			return trace.read.texture
 		},
 
+		get dragged() {
+			return dragged.read.texture
+		},
+
 		resize(width: number, height: number) {
 			const resizeTo = (cells: number, ...targets: RenderTarget[]) =>
 				targets.forEach((one) => one.setSize(Math.round((cells * width) / height), cells))
 			const scale = Math.min(1, width / height) // tall phones get the same amount of cells
 			const cells = Math.round(CURRENT_CELLS / Math.max(scale, 0.6))
-			resizeTo(cells, current.read, current.write, pressure.read, pressure.write, squeezed)
+			resizeTo(cells, current.read, current.write, dragged.read, dragged.write, pressure.read, pressure.write, squeezed)
 			resizeTo(TRACE_CELLS, trace.read, trace.write)
 			uniforms.uCell.value = [1 / current.read.width, 1 / current.read.height]
 			uniforms.uSize.value = [width, height]
@@ -143,6 +157,8 @@ export function createFluid(gl: OGLRenderingContext) {
 			run('squeeze', squeezed, current.read, current.read)
 			for (let i = 0; i < PRESSURE_ROUNDS; i++) run('pressure', pressure, pressure.read, squeezed)
 			run('release', current, current.read, pressure.read)
+			uniforms.uFade.value = DRAG_FADE
+			run('drag', dragged, current.read, dragged.read)
 			uniforms.uFade.value = CURRENT_FADE
 			run('carry', current, current.read, current.read)
 			uniforms.uFade.value = TRACE_FADE

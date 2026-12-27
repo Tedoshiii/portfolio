@@ -21,6 +21,13 @@ export async function startFlow() {
 	dye(0)
 	buttons.forEach((button, i) => button.addEventListener('click', () => dye(i)))
 
+	const waves = page.querySelector<HTMLButtonElement>('[data-waves]')!
+	waves.addEventListener('click', () => {
+		const on = waves.getAttribute('aria-pressed') !== 'true'
+		waves.setAttribute('aria-pressed', String(on))
+		stage?.wave(on)
+	})
+
 	// Visitors who turned off animations keep the still page
 	if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
