@@ -1,0 +1,14 @@
+---
+/** One word of the large name, letter by letter, so the liquid can draw every letter in its place. */
+interface Props {
+	word: string
+	class?: string
+}
+
+const { word, class: className } = Astro.props
+---
+
+<!-- Screen readers get the name from the h1 -->
+<p class:list={['name font-display leading-none whitespace-nowrap [text-box:trim-both_cap_alphabetic]', className]} data-name aria-hidden="true">
+	{[...word].map((letter) => <span class="inline-block" data-letter>{letter}</span>)}<i class="inline-block" data-baseline></i>
+</p>

@@ -1,23 +1,15 @@
 ---
+/** The still gradient inside a tile. Visitors see it when the liquid can't run, or when they turned off animations. */
 interface Props {
-	/** What the paint looks like. Each material is drawn in paint.frag */
-	material: 'liquid' | 'pixels' | 'canvas'
 	class?: string
 }
 
-const { material, class: className } = Astro.props
+const { class: className } = Astro.props
 ---
 
-<div class:list={['gradient', className]} data-gradient={material} aria-hidden="true"></div>
-
-<script>
-	import { startPaint } from '../scripts/paint'
-
-	startPaint()
-</script>
+<div class:list={['gradient', className]} aria-hidden="true"></div>
 
 <style>
-	/* The still version, shown until the moving paint is ready or if it can't run */
 	.gradient {
 		contain: layout paint;
 		background:
@@ -25,17 +17,5 @@ const { material, class: className } = Astro.props
 			radial-gradient(circle at 85% 90%, var(--paint-mist), transparent 60%),
 			radial-gradient(circle at 25% 85%, var(--paint-rose), transparent 60%),
 			var(--paint-mauve);
-	}
-
-	.gradient :global(canvas) {
-		position: absolute;
-		inset: 0;
-		animation: appear 1s;
-	}
-
-	@keyframes appear {
-		from {
-			opacity: 0;
-		}
 	}
 </style>

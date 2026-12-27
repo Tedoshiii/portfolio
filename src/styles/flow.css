@@ -1,0 +1,198 @@
+/* The title page. The liquid itself is drawn in scripts/flow */
+
+.flow {
+	--edge: 1rem;
+	--gap: 1rem;
+	--top: 4rem;
+	--bottom: 1.25rem;
+	--ease: cubic-bezier(0.16, 1, 0.3, 1);
+	--ink: #131313;
+
+	position: relative;
+	isolation: isolate;
+	overflow: clip;
+	background: var(--color-page);
+	color: var(--ink);
+
+	.bento {
+		min-height: 100svh;
+		gap: var(--gap);
+		padding: var(--top) var(--edge) var(--bottom);
+	}
+
+	.name {
+		font-size: min(19vw, 12svh);
+	}
+
+	/* Header */
+	.bar {
+		position: absolute;
+		inset: 0 0 auto;
+		z-index: 1;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 1rem var(--edge);
+	}
+
+	.bar a {
+		display: block;
+		height: 1.3em;
+		line-height: 1.3;
+
+		&:hover {
+			text-decoration: underline;
+		}
+	}
+
+	.links {
+		display: flex;
+		gap: 1.25em;
+	}
+
+	/* A round swatch for every palette. The chosen one has a ring */
+	.dyes {
+		position: absolute;
+		top: 1rem;
+		left: 48%;
+		z-index: 2;
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		height: 1.3em;
+		translate: -50%;
+	}
+
+	.dyes button {
+		width: 0.9rem;
+		height: 0.9rem;
+		border-radius: 50%;
+		background: var(--swatch);
+		cursor: pointer;
+		transition: scale 0.6s var(--ease);
+
+		&:hover {
+			scale: 1.25;
+		}
+
+		&[aria-pressed='true'] {
+			box-shadow: 0 0 0 2px var(--color-page), 0 0 0 3px var(--ink);
+		}
+
+		&:focus-visible {
+			outline: 2px solid currentColor;
+			outline-offset: 0.3rem;
+		}
+	}
+
+	/* The names of the categories: on hover they make room for an arrow, and the others step back */
+	.label {
+		.text {
+			display: inline-block;
+			white-space: nowrap;
+			transition:
+				translate 0.8s var(--ease),
+				opacity 0.5s;
+		}
+
+		.arrow {
+			position: absolute;
+			top: 50%;
+			right: 0;
+			width: 1em;
+			translate: -1em -50%;
+			opacity: 0;
+			transition:
+				translate 0.8s var(--ease),
+				opacity 0.4s;
+		}
+	}
+
+	[data-tile]:is(:focus-visible, :hover) .label {
+		.text {
+			translate: -1.45em;
+		}
+
+		.arrow {
+			translate: 0 -50%;
+			opacity: 1;
+		}
+	}
+
+	.bento:has([data-tile]:hover) [data-tile]:not(:hover) .text {
+		opacity: 0.4;
+	}
+}
+
+/* While the liquid runs, it draws the name and the frames */
+.flow[data-live] {
+	[data-tile] > div {
+		opacity: 0;
+	}
+
+	[data-name] {
+		opacity: 0;
+	}
+}
+
+/* The still version, without liquid: on hover the frame fills with paint, and the blocks regain their colour */
+.flow:not([data-live]) {
+	.gradient {
+		filter: saturate(0.12);
+		transition: filter 0.6s;
+	}
+
+	a:is(:hover, :focus-visible) {
+		--filled: var(--paint-mauve);
+		--color-paper: var(--filled);
+
+		.gradient {
+			filter: brightness(1.2);
+		}
+
+		.frame {
+			border-color: var(--filled);
+		}
+	}
+}
+
+/* The liquid also draws the small texts, so they can turn white under the brush.
+   The real texts stay in place for selecting and for screen readers, but you can't see them */
+.flow[data-live] [data-copy] {
+	&,
+	* {
+		color: transparent;
+	}
+
+	.arrow {
+		display: none;
+	}
+
+	.text {
+		translate: none;
+	}
+}
+
+/* Desktop layout, the same rule as "wide" in global.css */
+@media (min-aspect-ratio: 4/3), (min-aspect-ratio: 11/10) and (min-width: 800px) {
+	.flow {
+		--edge: 7.2vw;
+		--gap: 1.6vw;
+		--top: max(3.5rem, 16svh);
+		--bottom: max(1rem, 13svh);
+
+		.name {
+			font-size: min(calc((100vw - 2 * var(--edge)) * 0.1157), 25svh);
+		}
+
+		.bar {
+			padding: 1.5vw var(--edge);
+		}
+
+		.dyes {
+			top: 1.5vw;
+			left: 50%;
+			gap: 0.6rem;
+		}
+	}
+}

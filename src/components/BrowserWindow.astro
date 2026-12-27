@@ -36,7 +36,7 @@ const dots = maskPicture(
 	style={{ '--round': `${ROUND}px`, '--extra': `${EXTRA}px`, '--border': border, '--screen': screen, '--dots': dots }}
 >
 	<div class="sheet absolute flex">
-		<Gradient material="pixels" class="flex-1" />
+		<Gradient class="flex-1" />
 	</div>
 	<div class="screen absolute" data-wet></div>
 </div>
@@ -57,7 +57,7 @@ const dots = maskPicture(
 		mask-repeat: no-repeat;
 	}
 
-	/* The part that reacts to the cursor: everything below the bar */
+	/* The part with paint: everything below the bar. See map.ts */
 	.screen {
 		inset: var(--bar) 0 0;
 	}
