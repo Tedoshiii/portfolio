@@ -1,10 +1,20 @@
 @import "tailwindcss";
 
-/* Desktop layout: only when the screen is clearly wider than tall */
-@custom-variant wide (@media (min-aspect-ratio: 4/3));
+/* Desktop layout: when the screen is clearly wider than tall, or large and at least a bit wider */
+@custom-variant wide {
+  @media (min-aspect-ratio: 4/3),
+    (min-aspect-ratio: 11/10) and (min-width: 800px) {
+    @slot;
+  }
+}
 
 /* Desktop layout with enough height for generous margins */
-@custom-variant roomy (@media (min-aspect-ratio: 4/3) and (min-height: 600px));
+@custom-variant roomy {
+  @media (min-aspect-ratio: 4/3) and (min-height: 600px),
+    (min-aspect-ratio: 11/10) and (min-width: 800px) and (min-height: 600px) {
+    @slot;
+  }
+}
 
 @font-face {
   font-family: "General Sans";
@@ -20,10 +30,11 @@
 @theme {
   --font-sans: "General Sans", sans-serif;
   --font-display: "Nineties Display", sans-serif;
-  --color-paper: #fcfcfc;
+  --color-page: #ececeb;
+  --color-paper: #ffffff;
   --spacing-page: max(1rem, 2.5vw);
   --text-label: clamp(0.875rem, 1.4vw, 1.5rem);
-  --text-intro: clamp(1rem, 1.5vw, 2rem);
+  --text-intro: clamp(1rem, 1.3vw, 2rem);
 }
 
 /* A clear outline for visitors who use the keyboard */
@@ -32,6 +43,14 @@
     outline: 2px solid currentColor;
     outline-offset: 0.5rem;
   }
+}
+
+/* The shadow of all three frames: a faint one all the way round, and a soft one below.
+   --grow makes it larger than the element that casts it */
+@theme inline {
+  --shadow-frame:
+    0 0 0.6rem var(--grow, 0px) rgb(0 0 0 / 0.08),
+    0 1.5rem 1.8rem calc(var(--grow, 0px) - 1rem) rgb(0 0 0 / 0.32);
 }
 
 /* Paint colours, shared by all three tiles */

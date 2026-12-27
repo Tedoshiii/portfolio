@@ -5,6 +5,7 @@ import { createWake } from './wake'
 
 const SPEED = 0.5
 const MAX_DENSITY = 1.5
+const EDGE = 2 // a little extra around the wet area, hidden under the white
 
 /** Reads a CSS colour variable as three numbers from 0 to 1. */
 function readColor(name: string) {
@@ -12,6 +13,20 @@ function readColor(name: string) {
 	context.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 	context.fillRect(0, 0, 1, 1)
 	return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((value) => value / 255)
+}
+
+/** Where the paint reacts to the cursor: left, bottom, right and top, from 0 to 1. */
+function readWetArea(element: HTMLElement) {
+	const wet = element.closest('a')?.querySelector('[data-wet]')
+	if (!wet) return [0, 0, 1, 1]
+	const tile = element.getBoundingClientRect()
+	const area = wet.getBoundingClientRect()
+	return [
+		(area.left - EDGE - tile.left) / tile.width,
+		(tile.bottom - area.bottom - EDGE) / tile.height,
+		(area.right + EDGE - tile.left) / tile.width,
+		(tile.bottom - area.top + EDGE) / tile.height,
+	]
 }
 
 function createPaint(element: HTMLElement, index: number) {
@@ -22,6 +37,7 @@ function createPaint(element: HTMLElement, index: number) {
 	const uniforms = {
 		uTime: { value: 0 },
 		uSize: { value: [1, 1] },
+		uWet: { value: [0, 0, 1, 1] },
 		uWater: { value: wake.water },
 		uStir: { value: wake.stir },
 		uSand: { value: readColor('--paint-sand') },
@@ -51,6 +67,7 @@ function createPaint(element: HTMLElement, index: number) {
 		const { clientWidth: width, clientHeight: height } = element
 		if (!width || !height) return
 		uniforms.uSize.value = [width, height]
+		uniforms.uWet.value = readWetArea(element)
 		renderer.setSize(width, height)
 		wake.resize(width, height)
 		draw(performance.now())

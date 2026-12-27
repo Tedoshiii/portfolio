@@ -1,12 +1,64 @@
 ---
 import Gradient from './Gradient.astro'
+import { EXTRA, FILLED, LINE, fromEnd, maskPicture } from '../scripts/border'
+
+/** How round the corners of the window are, in pixels. */
+const ROUND = 16
+/** The three circles: their size, and the space to the left of the first one, in pixels. */
+const DOT = 10
+const DOTS_LEFT = 14
+
+// The border. A line is drawn around its own middle, so it starts half a line further in
+const start = EXTRA + LINE / 2
+const length = fromEnd(start * 2)
+const border = maskPicture(
+	`<rect rx="${ROUND - LINE / 2}" style="x:${start}px;y:${start}px;width:${length};height:${length}"/>`,
+)
+
+// A filled shape that starts far above the picture, so only its bottom corners are round
+const screen = maskPicture(
+	`<rect ${FILLED} rx="${ROUND}" style="x:${EXTRA}px;y:-50px;width:${fromEnd(EXTRA * 2)};height:calc(100% + ${50 - EXTRA}px)"/>`,
+)
+
+// Centred in the white part of the bar: from below the border line to the top of the screen
+const middle = `calc(50% + ${(EXTRA + LINE) / 2}px)`
+const dots = maskPicture(
+	[0, 1, 2]
+		.map((i) => EXTRA + DOTS_LEFT + DOT / 2 + i * DOT * 1.5)
+		.map((x) => `<circle ${FILLED} r="${DOT / 2}" style="cx:${x}px;cy:${middle}"/>`)
+		.join(''),
+)
 ---
 
-<div class="flex min-h-12 flex-1 flex-col overflow-clip rounded-xl border-[1.5px] wide:aspect-[275/162] wide:flex-initial">
-	<div class="flex gap-1.5 border-b-[1.5px] px-3 py-2">
-		<span class="size-2.5 rounded-full border-[1.5px]"></span>
-		<span class="size-2.5 rounded-full border-[1.5px]"></span>
-		<span class="size-2.5 rounded-full border-[1.5px]"></span>
+<!-- The white stops 1px early (p-px), so it never peeks out from behind the border -->
+<div
+	class="window relative flex min-h-12 flex-1 rounded-(--round) bg-paper bg-clip-content p-px shadow-frame wide:flex-[0_1_19vw] roomy:flex-[0_1_max(16.4vw,30svh)]"
+	style={{ '--round': `${ROUND}px`, '--extra': `${EXTRA}px`, '--border': border, '--screen': screen, '--dots': dots }}
+>
+	<div class="sheet absolute flex">
+		<Gradient class="flex-1" />
 	</div>
-	<Gradient class="flex-1" />
+	<div class="screen absolute" data-wet></div>
 </div>
+
+<style>
+	.window {
+		/* Height of the white bar */
+		--bar: calc(clamp(0.75rem, 1.2vw, 1.5rem) + 14px);
+	}
+
+	/* One sheet of paint, visible only through the border, the screen and the three dots */
+	.sheet {
+		inset: calc(var(--extra) * -1);
+		mask:
+			var(--border),
+			var(--screen) bottom / 100% calc(100% - var(--bar) - var(--extra)),
+			var(--dots) top / 100% calc(var(--bar) + var(--extra));
+		mask-repeat: no-repeat;
+	}
+
+	/* The part that reacts to the cursor: everything below the bar */
+	.screen {
+		inset: var(--bar) 0 0;
+	}
+</style>

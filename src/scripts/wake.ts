@@ -3,8 +3,11 @@ import vertex from './cover.vert?raw'
 import stirFragment from './stir.frag?raw'
 import waterFragment from './wake.frag?raw'
 
+/** How fast the ripples travel, in pixels per second. Lower is calmer, 130 is the most it can handle. */
+const RIPPLE_SPEED = 123
+
 /** Width of the wake behind the cursor, in pixels. */
-const WAKE_WIDTH = 13
+const WAKE_WIDTH = 16
 /** How closely the wake follows the cursor: 1 is instant, lower is smoother. */
 const FOLLOW = 0.16
 
@@ -12,17 +15,19 @@ const FOLLOW = 0.16
 const STIR_WIDTH = 42
 
 /** Circular ripples: radius in pixels, strength, and how many rings they make. */
-const HOVER_DROP = [11, 0.07, 3]
-const PRESS_DROP = [34, 0.17, 1.5]
+const HOVER_DROP = [14, 0.064, 3]
+const PRESS_DROP = [43, 0.155, 1.5]
+/** Distance between two rings, in pixels. */
+const RING_GAP = 43
 /** A drop bobs up and down, and every bob sends out a ring. This is the time per bob. */
-const BOB_TIME = 260
+const BOB_TIME = (RING_GAP / RIPPLE_SPEED) * 1000
 /** A cursor resting on a tile makes a new drop after this many milliseconds. */
 const DROP_EVERY = 1100
 
 /** When a fast stroke slows down or turns, the water it pushed rolls on as a wave. */
 const SURGE_SPEED = 450 // pixels per second needed to start one
-const SURGE_WIDTH = 26 // pixels
-const SURGE_HEIGHT = 3.2
+const SURGE_WIDTH = 33 // pixels
+const SURGE_HEIGHT = 4
 /** A surge rises over this many steps, instead of popping up. */
 const SURGE_STEPS = 24
 
@@ -32,8 +37,8 @@ const DROPS = 4
 /** The water is worked out on a grid of cells this many pixels wide. */
 const CELL = 2
 const STEP = 1000 / 120
-/** How far a wave travels per step, in pixels. Follows from the 1.2 in wake.frag. */
-const WAVE_SPEED = CELL * Math.sqrt(1.2 / 4)
+/** How far a wave travels per step, in pixels. */
+const WAVE_SPEED = (RIPPLE_SPEED * STEP) / 1000
 /** Milliseconds until the colours have settled and the simulation can rest. */
 const CALM_AFTER = 16000
 

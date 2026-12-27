@@ -1,7 +1,16 @@
 ---
 import Gradient from './Gradient.astro'
+import { LINE, fromEnd, maskPicture, sides } from '../scripts/border'
 
-const corners = ['-top-1.5 -left-1.5', '-top-1.5 -right-1.5', '-bottom-1.5 -left-1.5', '-bottom-1.5 -right-1.5']
+/** Size of the corner squares, in pixels. */
+const SQUARE = 15
+
+// Four sides and four squares. The sides stop where the squares begin
+const near = `${LINE / 2}px`
+const far = fromEnd(SQUARE - LINE / 2)
+const square = (x: string, y: string) => `<rect width="${SQUARE - LINE}" height="${SQUARE - LINE}" style="x:${x};y:${y}"/>`
+const squares = square(near, near) + square(far, near) + square(near, far) + square(far, far)
+const border = maskPicture(sides(SQUARE / 2, SQUARE) + squares)
 
 const blocks = [
 	'col-span-3 col-start-1 row-start-1',
@@ -14,24 +23,55 @@ const blocks = [
 ]
 ---
 
-<div class="relative flex min-h-12 flex-1 border-[1.5px] p-[clamp(0.75rem,1.6vw,2.5rem)]">
-	{corners.map((corner) => <span class={`absolute size-3 border-[1.5px] bg-paper ${corner}`} />)}
-
-	<div class="blocks relative grid flex-1 grid-cols-[2fr_1fr_3fr] grid-rows-[1fr_3fr_3fr_2fr_3fr]">
-		<Gradient class="absolute inset-0" />
-		{blocks.map((block) => <div class={`cover relative ${block}`} />)}
-		{blocks.map((block) => <div class={`relative border-[1.5px] ${block}`} />)}
+<div class="box relative flex min-h-12 flex-1 p-(--padding) shadow-frame" style={{ '--square': `${SQUARE}px`, '--border': border }}>
+	<div class="corners absolute"></div>
+	<div class="sheet absolute flex">
+		<Gradient class="flex-1" />
+	</div>
+	<div class="blocks relative grid flex-1 grid-cols-[2fr_1fr_3fr] grid-rows-[1fr_3fr_3fr_2fr_3fr]" data-wet>
+		{blocks.map((block) => <div class={`cover ${block}`} />)}
 	</div>
 </div>
 
 <style>
-	.blocks {
+	.box {
+		--padding: clamp(0.75rem, 1.6vw, 2.5rem);
 		--gap: clamp(0.375rem, 1.1vw, 1.75rem);
+		--white: linear-gradient(var(--color-paper), var(--color-paper));
+
+		/* The white stops 1px early, so it never peeks out from behind the border */
+		background: var(--white) center / calc(100% - 2px) calc(100% - 2px) no-repeat;
+	}
+
+	/* One sheet of paint, visible only through the border with its corner squares, and the middle.
+	   It sticks out by half a square, so the squares sit exactly on the corners */
+	.sheet {
+		--middle: calc(100% - var(--square) - var(--padding) * 2);
+		inset: calc(var(--square) / -2);
+		mask:
+			var(--border),
+			linear-gradient(black, black) center / var(--middle) var(--middle);
+		mask-repeat: no-repeat;
+	}
+
+	.blocks {
 		gap: var(--gap);
 	}
 
-	/* Hides the paint in the gaps, so it only shows inside the blocks */
+	/* Covers the gaps in white, so in the middle the paint only shows inside the blocks */
 	.cover {
-		box-shadow: 0 0 0 calc(var(--gap) + 0.25px) var(--color-paper);
+		box-shadow: 0 0 0 calc(var(--gap) / 2 + 1px) var(--color-paper);
+	}
+
+	/* The white inside the corner squares, 1px smaller on every side */
+	.corners {
+		--size: calc(var(--square) - 2px);
+		inset: calc(1px - var(--square) / 2);
+		background:
+			var(--white) top left / var(--size) var(--size),
+			var(--white) top right / var(--size) var(--size),
+			var(--white) bottom left / var(--size) var(--size),
+			var(--white) bottom right / var(--size) var(--size);
+		background-repeat: no-repeat;
 	}
 </style>

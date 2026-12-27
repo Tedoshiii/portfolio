@@ -8,6 +8,7 @@ uniform vec2 uSize;
 uniform vec2 uTexel;
 uniform vec4 uPath;       // where the cursor went in this step
 uniform float uStirWidth;
+uniform float uWaveSpeed; // pixels per step
 
 varying vec2 vUv;
 
@@ -25,12 +26,12 @@ void main() {
 	state = mix(state, around, 0.6);
 	state.zw += speed;
 
-	// Paint slides down the slopes of the waves
+	// Paint slides down the slopes of the waves. Slow waves pass for longer, so they push less
 	vec2 slope = vec2(
 		texture2D(uWater, vUv + vec2(uTexel.x, 0.0)).x - texture2D(uWater, vUv - vec2(uTexel.x, 0.0)).x,
 		texture2D(uWater, vUv + vec2(0.0, uTexel.y)).x - texture2D(uWater, vUv - vec2(0.0, uTexel.y)).x
 	);
-	state.xy -= slope * 0.18;
+	state.xy -= slope * uWaveSpeed * 0.16;
 
 	// The cursor pushes paint forwards, and it curls back on both sides
 	vec2 path = uPath.zw - uPath.xy;

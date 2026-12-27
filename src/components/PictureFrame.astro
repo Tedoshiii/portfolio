@@ -1,20 +1,57 @@
 ---
 import Gradient from './Gradient.astro'
+import { EXTRA, LINE, fromEnd, maskPicture, sides } from '../scripts/border'
 
-const corners = ['top-0 left-0', 'top-0 right-0 -scale-x-100', 'bottom-0 left-0 -scale-y-100', 'right-0 bottom-0 -scale-100']
+/** Size of the quarter circle that is cut out of every corner, in pixels. */
+const CUT = 9.5
+
+// Four sides, and a quarter of a circle in every corner. A circle has four quarters (pathLength):
+// the dash draws one of them, and "skip" says which one, clockwise from the bottom right
+const start = `${EXTRA}px`
+const end = fromEnd(EXTRA)
+const corner = (x: string, y: string, skip: number) =>
+	`<circle r="${CUT + LINE / 2}" pathLength="4" stroke-dasharray="1 3" stroke-dashoffset="${-skip}" style="cx:${x};cy:${y}"/>`
+const corners = corner(start, start, 0) + corner(end, start, 1) + corner(end, end, 2) + corner(start, end, 3)
+const border = maskPicture(sides(EXTRA, EXTRA + CUT) + corners)
 ---
 
-<div class="relative flex min-h-12 flex-1">
-	<div class="flex flex-1 border-[1.5px] p-4">
-		<div class="flex flex-1 border-[1.5px]">
-			<Gradient class="flex-1" />
-		</div>
+<div class="picture relative flex min-h-12 flex-1" style={{ '--cut': `${CUT}px`, '--extra': `${EXTRA}px`, '--border': border }}>
+	<!-- The shadow comes from a smaller box, so it also shows through the cut corners -->
+	<div class="absolute inset-2.5 shadow-frame [--grow:0.625rem]"></div>
+	<div class="frame absolute inset-0">
+		<div class="h-full" data-wet></div>
 	</div>
-
-	{corners.map((corner) => (
-		<div class={`absolute size-4 ${corner}`}>
-			<div class="absolute top-[7px] left-[7px] w-[14px] origin-top-left rotate-45 border-t-[1.5px]" />
-			<div class="absolute top-0 left-0 size-2.5 rounded-br-full border-r-[1.5px] border-b-[1.5px] bg-paper" />
-		</div>
-	))}
+	<div class="sheet absolute flex">
+		<Gradient class="flex-1" />
+	</div>
 </div>
+
+<style>
+	.picture {
+		--thickness: 20px;
+	}
+
+	/* Four shades of white, as if light falls on the frame from the top left.
+	   The mask cuts a quarter circle out of every corner */
+	.frame {
+		--hole: transparent var(--cut), black calc(var(--cut) + 1px);
+		border: var(--thickness) solid;
+		border-color: #ffffff #f5f5f4 #e2e2e0 #fafafa;
+		mask:
+			radial-gradient(circle at top left, var(--hole)),
+			radial-gradient(circle at top right, var(--hole)),
+			radial-gradient(circle at bottom left, var(--hole)),
+			radial-gradient(circle at bottom right, var(--hole));
+		mask-composite: intersect;
+	}
+
+	/* One sheet of paint, visible only through the border and the opening of the frame */
+	.sheet {
+		--opening: calc(100% - (var(--thickness) + var(--extra)) * 2);
+		inset: calc(var(--extra) * -1);
+		mask:
+			var(--border),
+			linear-gradient(black, black) center / var(--opening) var(--opening);
+		mask-repeat: no-repeat;
+	}
+</style>
